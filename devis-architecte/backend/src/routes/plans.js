@@ -7,6 +7,7 @@ import { HttpError, notFound } from '../httpError.js';
 import { idParam } from '../validation.js';
 import { cheminStocke, envoyerStocke, sha256Fichier, supprimerStocke, uploadUnique } from '../services/fichiers.js';
 import { analyserPlan, normaliserAnalyse } from '../services/analysePlan.js';
+import { enregistrerAnalyse, verifierDroits } from '../services/abonnements.js';
 import { trouverProjet } from './projets.js';
 
 export const PLAN_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -78,6 +79,7 @@ plans.delete('/:id', (req, res) => {
 plans.post('/:id/analyse', async (req, res) => {
   const db = getDb();
   const plan = trouverPlan(idParam(req.params.id), req.cabinetId, 'id, projet_id, fichier, mime_type, analyse_statut');
+  verifierDroits(req.cabinetId, { analyse: true });
   // verrou : une seule analyse à la fois par plan (une analyse bloquée depuis plus de 10 min est ignorée)
   const verrou = db.prepare(
     `UPDATE plans SET analyse_statut = 'en_cours', analyse_erreur = NULL, analyse_date = datetime('now')
@@ -91,6 +93,7 @@ plans.post('/:id/analyse', async (req, res) => {
     const analyse = await analyserPlan({ buffer, mime: plan.mime_type, projet });
     db.prepare("UPDATE plans SET analyse_statut = 'terminee', analyse_json = ?, analyse_date = datetime('now') WHERE id = ?")
       .run(JSON.stringify({ ...analyse, analyse_le: new Date().toISOString() }), plan.id);
+    enregistrerAnalyse(req.cabinetId, plan.id); // seules les analyses réussies sont décomptées
   } catch (e) {
     db.prepare("UPDATE plans SET analyse_statut = 'erreur', analyse_erreur = ? WHERE id = ?")
       .run(e instanceof HttpError ? e.message : 'Erreur inattendue pendant l’analyse', plan.id);

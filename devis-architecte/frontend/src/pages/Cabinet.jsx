@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Alerte, Champ } from '../components/ui.jsx';
@@ -84,9 +85,10 @@ export default function Cabinet() {
           {cab.abonnement && (
             <div className="carte pile">
               <h2>Abonnement</h2>
-              <p><strong>{FORMULES[cab.abonnement.formule]}</strong> — {cab.abonnement.statut}</p>
+              <p><strong>{FORMULES[cab.abonnement.formule]}</strong> — {cab.abonnement.expire ? 'expiré' : 'actif'}</p>
               {cab.abonnement.date_fin && <p className="muted">Jusqu’au {new Date(cab.abonnement.date_fin).toLocaleDateString('fr-MA')}</p>}
-              {cab.abonnement.analyses_max != null && <p className="muted">{cab.abonnement.analyses_max} analyses de plans incluses</p>}
+              <p className="muted">Analyses utilisées : {cab.abonnement.analyses_utilisees} / {cab.abonnement.analyses_max ?? 'illimité'}</p>
+              <Link to="/abonnement">Gérer l’abonnement</Link>
             </div>
           )}
         </div>

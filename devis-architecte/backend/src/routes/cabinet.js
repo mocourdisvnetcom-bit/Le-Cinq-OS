@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getDb } from '../db/index.js';
 import { requireAuth } from '../middleware/auth.js';
 import { badRequest, notFound } from '../httpError.js';
+import { situation } from '../services/abonnements.js';
 import { envoyerStocke, supprimerStocke, uploadUnique } from '../services/fichiers.js';
 
 const router = Router();
@@ -13,7 +14,8 @@ const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const lire = (id) => {
   const db = getDb();
   const cabinet = db.prepare('SELECT * FROM cabinets WHERE id = ?').get(id);
-  const abonnement = db.prepare('SELECT * FROM abonnements WHERE cabinet_id = ? ORDER BY id DESC LIMIT 1').get(id) || null;
+  const s = situation(id);
+  const abonnement = s.abonnement && { ...s.abonnement, expire: s.expire, analyses_utilisees: s.analyses_utilisees, restantes: s.restantes };
   return { ...cabinet, has_logo: Boolean(cabinet.logo), abonnement };
 };
 

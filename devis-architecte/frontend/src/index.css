@@ -142,3 +142,13 @@ tfoot td { font-weight: 700; background: var(--surface-2); }
 .pile p { margin: 0; }
 form.pile > .btn { align-self: flex-start; }
 .auth-carte form.pile > .btn { align-self: stretch; }
+.banniere { background: var(--accent-soft); color: var(--accent); padding: .6rem 1.5rem; text-align: center; font-size: .92rem; font-weight: 500; }
+.banniere a { font-weight: 700; margin-left: .4rem; }
+.jauge { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: .4rem; }
+.jauge > div { height: 100%; border-radius: 99px; }
+.formules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+.formule.actuelle { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.formule .prix { font-size: 1.6rem; font-weight: 800; }
+.formule .prix small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.formule ul { margin: 0; padding-left: 1.1rem; font-size: .9rem; display: flex; flex-direction: column; gap: .25rem; }
+.formule .btn { margin-top: auto; }

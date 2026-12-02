@@ -7,6 +7,7 @@ import { arrondiQuantite, calculerQuantites } from '../services/metre.js';
 import { materiauxPourVille, villeTarif } from '../services/prix.js';
 import { genererPdfDevis } from '../services/pdfDevis.js';
 import { trouverPlan } from './plans.js';
+import { verifierDroits } from '../services/abonnements.js';
 import { trouverProjet } from './projets.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -88,6 +89,7 @@ router.get('/', (req, res) => {
 
 // Création d'un devis à partir d'un plan analysé
 router.post('/', (req, res) => {
+  verifierDroits(req.cabinetId);
   const planId = idParam(req.body?.plan_id);
   const { projet, lignes } = chiffrerPlan(req.cabinetId, planId, req.body?.niveaux);
   const db = getDb();

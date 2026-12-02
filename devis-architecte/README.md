@@ -50,6 +50,8 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 9. **Export PDF** — devis A4 avec logo, coordonnées du cabinet et du client, sous-totaux par lot, totaux HT/TVA/TTC, zone de signature.
 10. **Matériaux** — bibliothèque de prix par ville ; chaque cabinet peut remplacer un prix par le sien (et revenir au prix par défaut).
 
+11. **Abonnements** — formules Essai (14 jours, 10 analyses), Solo (290 DH HT/mois, 30 analyses), Cabinet (690 DH, 100 analyses), Entreprise (1 490 DH, illimité). Seules les analyses réussies sont décomptées. Quota atteint ou abonnement expiré : l’analyse et la création de devis sont bloquées (consultation toujours possible), avec un bandeau d’alerte. Le paiement en ligne n’est pas branché : le changement de formule est immédiat, la facturation se fait à part. Prix des formules indicatifs (`backend/src/services/abonnements.js`).
+
 > Les ratios de calcul et les prix sont des **estimations indicatives** : à valider par l’architecte avant envoi au client.
 
 ### Sécurité des fichiers
@@ -91,6 +93,7 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | GET/PUT/DELETE | `/api/devis/:id` | Détail / modification (lignes, TVA, statut…) / suppression |
 | GET | `/api/devis/:id/pdf` | Devis en PDF |
 | GET | `/api/materiaux?ville=` | Prix applicables pour une ville |
+| GET/POST | `/api/abonnement` | Situation (formule, quota) / changement de formule (`formule`) |
 | PUT | `/api/materiaux/:code` | Prix personnalisé (`ville`, `prix` ; `prix: null` = défaut) |
 
 Toutes les routes sauf `auth/register` et `auth/login` exigent `Authorization: Bearer <token>`.

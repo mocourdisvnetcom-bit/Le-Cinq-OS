@@ -132,3 +132,12 @@ CREATE TABLE IF NOT EXISTS abonnements (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_abonnements_cabinet ON abonnements(cabinet_id);
+
+-- Journal des analyses IA réussies (sert au quota de l'abonnement)
+CREATE TABLE IF NOT EXISTS analyses_log (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  cabinet_id  INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+  plan_id     INTEGER REFERENCES plans(id) ON DELETE SET NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_analyses_log ON analyses_log(cabinet_id, created_at);
