@@ -54,6 +54,7 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 
 12. **Équipe** — l’administrateur invite des collaborateurs par un lien à usage unique (valable 7 jours, partageable par WhatsApp ou email ; seule son empreinte est stockée). Rôles : *membre* (clients, projets, plans, analyses, devis) et *administrateur* (en plus : profil du cabinet, prix des matériaux, abonnement, équipe). Places par formule : Essai 3, Solo 1, Cabinet 10, Entreprise illimité. Un membre retiré perd l’accès immédiatement ; le cabinet garde toujours au moins un administrateur. Changement de mot de passe dans « Mon cabinet ».
 13. **Suivi des devis jusqu’à la facture** — un devis envoyé depuis plus de 7 jours est signalé « à relancer » (filtre dans la liste) ; le bouton *Relancer le client* enregistre la relance et prépare un message WhatsApp / email. Un devis accepté devient une facture **totale** ou des factures d’**acompte** en pourcentage (puis le solde) ; dès la première facture, ses lignes et sa TVA sont verrouillées et il ne peut plus être supprimé. Factures numérotées F-AAAA-NNNN, client figé à l’émission, paiements enregistrés (virement, chèque, espèces, effet, carte), statut *à payer / payée / en retard / annulée* et tableau de bord *facturé / encaissé / reste à encaisser*. PDF de facture avec les mentions marocaines (ICE, IF, RC, patente, RIB) et le montant en toutes lettres.
+14. **Tableau de bord d’accueil** — page d’arrivée après connexion : encaissé du mois (comparé au mois précédent), reste à encaisser et montant en retard, devis en attente de réponse, taux d’acceptation sur 12 mois, graphique des encaissements sur 12 mois (survol pour le détail, vue tableau), liste « À faire » (factures en retard, devis à relancer), projets en cours, quota d’analyses restant. Un compte neuf voit un guide « Pour démarrer ». Menu adapté au téléphone.
 
 > Les ratios de calcul et les prix sont des **estimations indicatives** : à valider par l’architecte avant envoi au client.
 
@@ -91,6 +92,7 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | GET | `/api/factures/:id[/pdf]` | Détail (lignes, paiements, reste) / PDF |
 | POST/DELETE | `/api/factures/:id/paiements[/:pid]` | Enregistrer / supprimer un paiement |
 | POST | `/api/factures/:id/annuler` | Annuler une facture (elle reste numérotée) |
+| GET | `/api/tableau-de-bord` | Indicateurs, encaissements des 12 derniers mois, retards, relances, projets récents |
 | GET/PUT | `/api/cabinet` | Profil du cabinet |
 | POST/GET/DELETE | `/api/cabinet/logo` | Logo (multipart, champ `logo`) |
 | GET/POST | `/api/clients` | Liste (`?q=`) / création |

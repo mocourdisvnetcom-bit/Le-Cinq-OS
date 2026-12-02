@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import BanniereAbonnement from './BanniereAbonnement.jsx';
 
@@ -7,8 +7,9 @@ export default function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">Devis<span>Archi</span></div>
+        <Link to="/accueil" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>Devis<span>Archi</span></Link>
         <nav>
+          <NavLink to="/accueil">Accueil</NavLink>
           <NavLink to="/projets">Projets</NavLink>
           <NavLink to="/devis">Devis</NavLink>
           <NavLink to="/factures">Factures</NavLink>

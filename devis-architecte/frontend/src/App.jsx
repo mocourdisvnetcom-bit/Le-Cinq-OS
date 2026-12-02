@@ -11,6 +11,7 @@ import Materiaux from './pages/Materiaux.jsx';
 import Abonnement from './pages/Abonnement.jsx';
 import Equipe from './pages/Equipe.jsx';
 import Invitation from './pages/Invitation.jsx';
+import Accueil from './pages/Accueil.jsx';
 import { FactureDetail, FacturesPage } from './pages/Factures.jsx';
 
 function Protege({ children }) {
@@ -22,7 +23,7 @@ function Protege({ children }) {
 function Public({ children }) {
   const { user, chargement } = useAuth();
   if (chargement) return null;
-  return user ? <Navigate to={user.nouveau ? '/cabinet' : '/projets'} replace /> : children;
+  return user ? <Navigate to={user.nouveau ? '/cabinet' : '/accueil'} replace /> : children;
 }
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
       <Route path="/inscription" element={<Public><Register /></Public>} />
       <Route path="/invitation/:token" element={<Public><Invitation /></Public>} />
       <Route element={<Protege><Layout /></Protege>}>
+        <Route path="/accueil" element={<Accueil />} />
         <Route path="/cabinet" element={<Cabinet />} />
         <Route path="/projets" element={<Projets />} />
         <Route path="/projets/:id" element={<ProjetDetail />} />
@@ -44,7 +46,7 @@ export default function App() {
         <Route path="/factures" element={<FacturesPage />} />
         <Route path="/factures/:id" element={<FactureDetail />} />
       </Route>
-      <Route path="*" element={<Navigate to="/projets" replace />} />
+      <Route path="*" element={<Navigate to="/accueil" replace />} />
     </Routes>
   );
 }

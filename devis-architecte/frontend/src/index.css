@@ -153,3 +153,37 @@ form.pile > .btn { align-self: flex-start; }
 .formule ul { margin: 0; padding-left: 1.1rem; font-size: .9rem; display: flex; flex-direction: column; gap: .25rem; }
 .formule .btn { margin-top: auto; }
 a.btn { text-decoration: none; display: inline-block; }
+
+/* Tableau de bord */
+.kpi .stat { display: flex; flex-direction: column; gap: .2rem; padding: 1rem; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+a.stat:hover { border-color: var(--accent); }
+.kpi .stat .v { font-size: 1.55rem; }
+.kpi .stat .s { font-size: .8rem; color: var(--muted); }
+.hausse { color: var(--ok); font-weight: 600; }
+.baisse { color: var(--danger); font-weight: 600; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; align-items: start; }
+.liste-actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.liste-actions li { display: grid; grid-template-columns: auto auto 1fr auto; gap: .6rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--border); }
+.liste-actions li:first-child { border-top: 0; }
+.liste-actions .muted { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liste-actions .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.etapes { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .35rem; }
+.graphique { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.graphique-zone { position: relative; width: 100%; }
+.graphique svg { display: block; overflow: visible; }
+.graphique .grille { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+.graphique .axe { stroke: var(--muted); stroke-width: 1; opacity: .5; }
+.graphique .etiquette { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.graphique .etiquette.fort { fill: var(--text); font-weight: 600; }
+.graphique .barre { fill: var(--accent); opacity: .55; transition: opacity .12s; }
+.graphique .barre.courant, .graphique .barre.active { opacity: 1; }
+.graphique rect:focus { outline: none; }
+.graphique rect:focus-visible { outline: 2px solid var(--accent); }
+.infobulle { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 8px; padding: .45rem .65rem; font-size: .82rem; white-space: nowrap; pointer-events: none; }
+@media (max-width: 600px) { .liste-actions li { grid-template-columns: auto 1fr auto; } .liste-actions li > .muted:not(.num) { display: none; } }
+@media (max-width: 760px) {
+  .topbar { gap: .5rem; padding: .6rem 1rem; }
+  .topbar nav { order: 3; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .topbar nav a { white-space: nowrap; }
+  .who { margin-left: auto; }
+}
