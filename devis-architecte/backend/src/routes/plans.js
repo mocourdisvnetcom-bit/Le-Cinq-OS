@@ -1,10 +1,12 @@
+import fs from 'node:fs';
 import { Router } from 'express';
 import { getDb } from '../db/index.js';
 import { requireAuth } from '../middleware/auth.js';
 import { config } from '../config.js';
-import { notFound } from '../httpError.js';
+import { HttpError, notFound } from '../httpError.js';
 import { idParam } from '../validation.js';
-import { envoyerStocke, sha256Fichier, supprimerStocke, uploadUnique } from '../services/fichiers.js';
+import { cheminStocke, envoyerStocke, sha256Fichier, supprimerStocke, uploadUnique } from '../services/fichiers.js';
+import { analyserPlan, normaliserAnalyse } from '../services/analysePlan.js';
 import { trouverProjet } from './projets.js';
 
 export const PLAN_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -70,4 +72,45 @@ plans.delete('/:id', (req, res) => {
   getDb().prepare('DELETE FROM plans WHERE id = ?').run(p.id);
   supprimerStocke('plans', p.fichier);
   res.status(204).end();
+});
+
+// --- Analyse IA (étape 6) -------------------------------------------------
+plans.post('/:id/analyse', async (req, res) => {
+  const db = getDb();
+  const plan = trouverPlan(idParam(req.params.id), req.cabinetId, 'id, projet_id, fichier, mime_type, analyse_statut');
+  // verrou : une seule analyse à la fois par plan (une analyse bloquée depuis plus de 10 min est ignorée)
+  const verrou = db.prepare(
+    `UPDATE plans SET analyse_statut = 'en_cours', analyse_erreur = NULL, analyse_date = datetime('now')
+      WHERE id = ? AND (analyse_statut != 'en_cours' OR analyse_date < datetime('now', '-10 minutes'))`,
+  ).run(plan.id);
+  if (!verrou.changes) throw new HttpError(409, 'Une analyse est déjà en cours pour ce plan');
+
+  const projet = trouverProjet(plan.projet_id, req.cabinetId);
+  try {
+    const buffer = fs.readFileSync(cheminStocke('plans', plan.fichier));
+    const analyse = await analyserPlan({ buffer, mime: plan.mime_type, projet });
+    db.prepare("UPDATE plans SET analyse_statut = 'terminee', analyse_json = ?, analyse_date = datetime('now') WHERE id = ?")
+      .run(JSON.stringify({ ...analyse, analyse_le: new Date().toISOString() }), plan.id);
+  } catch (e) {
+    db.prepare("UPDATE plans SET analyse_statut = 'erreur', analyse_erreur = ? WHERE id = ?")
+      .run(e instanceof HttpError ? e.message : 'Erreur inattendue pendant l’analyse', plan.id);
+    throw e;
+  }
+  res.json(formaterPlan(trouverPlan(plan.id, req.cabinetId)));
+});
+
+// Enregistre les corrections de l'utilisateur
+plans.put('/:id/analyse', (req, res) => {
+  const plan = trouverPlan(idParam(req.params.id), req.cabinetId, 'id, analyse_json');
+  const precedente = plan.analyse_json ? JSON.parse(plan.analyse_json) : {};
+  const corrigee = {
+    ...normaliserAnalyse(req.body),
+    source: 'corrigee',
+    modele: precedente.modele ?? null,
+    analyse_le: precedente.analyse_le ?? null,
+    corrige_le: new Date().toISOString(),
+  };
+  getDb().prepare("UPDATE plans SET analyse_statut = 'terminee', analyse_erreur = NULL, analyse_json = ? WHERE id = ?")
+    .run(JSON.stringify(corrigee), plan.id);
+  res.json(formaterPlan(trouverPlan(plan.id, req.cabinetId)));
 });

@@ -5,6 +5,7 @@ import { Alerte, Modale } from '../components/ui.jsx';
 import { TYPES_CONSTRUCTION } from '../constants.js';
 import { ProjetForm } from './Projets.jsx';
 import PlansProjet from '../components/PlansProjet.jsx';
+import AnalysePlan from '../components/AnalysePlan.jsx';
 
 const STATUTS = { en_cours: 'En cours', termine: 'Terminé', archive: 'Archivé' };
 
@@ -51,7 +52,9 @@ export default function ProjetDetail() {
           {projet.description && <><dt>Description</dt><dd>{projet.description}</dd></>}
         </dl>
       </div>
-      <PlansProjet projetId={projet.id} />
+      <PlansProjet projetId={projet.id}>
+        {(plan, majPlan) => <AnalysePlan key={plan.id} plan={plan} onPlanChange={majPlan} />}
+      </PlansProjet>
       {edition && (
         <Modale titre="Modifier le projet" onClose={() => setEdition(false)}>
           <ProjetForm initial={projet} onCancel={() => setEdition(false)} onSaved={(p) => { setProjet(p); setEdition(false); }} />

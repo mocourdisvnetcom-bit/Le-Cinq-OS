@@ -1,0 +1,110 @@
+# devis-architecte
+
+Application web pour les cabinets d’architecture au Maroc : **devis et métrés automatiques à partir de plans**.
+
+- **Frontend** : React 19 + Vite (`frontend/`)
+- **Backend** : Node.js + Express 5 (`backend/`)
+- **Base de données** : SQLite (better-sqlite3), fichier `backend/data/devis.sqlite`
+- **IA** : API Claude (Anthropic) pour lire les plans
+
+## Démarrage rapide
+
+Prérequis : Node.js 20 ou plus récent.
+
+```bash
+cd devis-architecte
+npm install            # installe concurrently (lanceur)
+npm run install:all    # installe backend + frontend
+cp backend/.env.example backend/.env   # puis éditez JWT_SECRET et ANTHROPIC_API_KEY
+npm run dev            # API sur :4000, interface sur http://localhost:5173
+```
+
+La base SQLite est créée automatiquement au premier lancement, avec la bibliothèque de matériaux par défaut.
+`npm --prefix backend run seed` permet de la (ré)alimenter sans créer de doublons.
+
+## Configuration (`backend/.env`)
+
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port de l’API (4000) |
+| `JWT_SECRET` | Secret de signature des jetons — chaîne aléatoire longue, obligatoire |
+| `JWT_EXPIRES_IN` | Durée de session (`7d`) |
+| `DB_PATH` | Fichier SQLite |
+| `UPLOAD_DIR` | Dossier de stockage des logos et des plans (non servi publiquement) |
+| `MAX_UPLOAD_MB` | Taille maximale d’un plan (20 Mo) |
+| `CORS_ORIGIN` | Origine autorisée du frontend |
+| `ANTHROPIC_API_KEY` | Clé API Claude, nécessaire pour l’analyse des plans |
+| `CLAUDE_MODEL` | Modèle utilisé (`claude-opus-5-5` par défaut) |
+
+## Fonctionnalités
+
+1. **Structure** — monorepo `backend/` + `frontend/`, proxy Vite `/api` → Express.
+2. **Base de données** — tables `users`, `cabinets`, `clients`, `projets`, `plans`, `materiaux`, `devis`, `lignes_devis`, `abonnements` (`backend/src/db/schema.sql`). 28 matériaux par défaut (gros œuvre, maçonnerie, étanchéité, revêtements, menuiserie, lots techniques) avec prix HT en DH pour 10 villes (`backend/src/db/materiauxDefaut.js`). **Les prix sont indicatifs** : chaque cabinet devra les ajuster à ses fournisseurs.
+3. **Connexion** — inscription (crée le cabinet + un abonnement d’essai de 14 jours), connexion email + mot de passe (bcrypt), jeton JWT, limitation des tentatives. Page « Mon cabinet » : nom, adresse, ville, téléphone, email, ICE, logo (PNG/JPG/WebP, 2 Mo).
+4. **Clients et projets** — ajout, modification, suppression, recherche. Un projet a un client, une ville et un type (villa, immeuble, local commercial). Filtres par type et par ville ; création d’un client directement depuis le formulaire de projet.
+5. **Import de plans** — PDF, JPG, PNG par glisser-déposer ou sélection, aperçu intégré (image ou PDF).
+6. **Analyse par IA** — Claude lit le plan et renvoie un JSON (surfaces des pièces, longueurs de murs extérieurs/intérieurs, nombre de portes et de fenêtres, échelle, hauteur sous plafond, remarques, niveau de confiance). Le résultat s’affiche dans des tableaux modifiables ; les corrections sont enregistrées.
+
+### Sécurité des fichiers
+
+- Type vérifié deux fois : type MIME déclaré **et** signature binaire du contenu (un faux PDF est rejeté et effacé).
+- Nom de stockage aléatoire (UUID), jamais exposé ; aucun accès statique au dossier `uploads/`.
+- Téléchargement uniquement via l’API, avec jeton, et seulement pour les fichiers du cabinet de l’utilisateur (`X-Content-Type-Options: nosniff`).
+- Empreinte SHA-256 enregistrée ; fichiers supprimés du disque avec le plan ou le projet.
+
+### Analyse IA (détails)
+
+- Appel via le SDK officiel `@anthropic-ai/sdk`, modèle `claude-opus-5-5`, effort `high`.
+- **Sorties structurées** (`output_config.format` avec schéma JSON, voir `backend/src/services/analysePlan.js`) : la réponse respecte toujours le schéma, puis elle est normalisée côté serveur (valeurs négatives ou invalides ramenées à 0, totaux recalculés).
+- **Repli automatique** activé (`fallbacks: "default"`) : si le modèle décline une requête, l’API la relance sur un modèle de repli.
+- Les images de plus de 3,5 Mo ou 4000 px sont réduites (sharp) pour respecter la limite de l’API ; les PDF sont envoyés tels quels.
+- Une seule analyse à la fois par plan ; les erreurs (clé absente, refus, réponse tronquée) sont affichées à l’utilisateur.
+- Coût indicatif : quelques centimes de dollar par plan (prix Claude Opus 5.5 : 4 $ / 20 $ par million de jetons en entrée / sortie).
+
+## API
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Inscription (`email`, `password`, `nom`, `cabinet_nom`) |
+| POST | `/api/auth/login` | Connexion → `{ token, user }` |
+| GET | `/api/auth/me` | Utilisateur courant |
+| GET/PUT | `/api/cabinet` | Profil du cabinet |
+| POST/GET/DELETE | `/api/cabinet/logo` | Logo (multipart, champ `logo`) |
+| GET/POST | `/api/clients` | Liste (`?q=`) / création |
+| GET/PUT/DELETE | `/api/clients/:id` | Détail / modification / suppression |
+| GET/POST | `/api/projets` | Liste (`?q=&type=&ville=&client_id=`) / création |
+| GET/PUT/DELETE | `/api/projets/:id` | Détail / modification / suppression |
+| GET/POST | `/api/projets/:id/plans` | Plans du projet / import (multipart, champ `plan`) |
+| GET/DELETE | `/api/plans/:id` | Métadonnées + analyse / suppression |
+| GET | `/api/plans/:id/fichier` | Fichier du plan (aperçu) |
+| POST | `/api/plans/:id/analyse` | Lance l’analyse IA |
+| PUT | `/api/plans/:id/analyse` | Enregistre les corrections |
+
+Toutes les routes sauf `auth/register` et `auth/login` exigent `Authorization: Bearer <token>`.
+
+## Tests
+
+```bash
+npm test   # tests du backend (node:test) : base, auth, clients/projets, plans, analyse IA (client Claude simulé)
+```
+
+## Structure
+
+```
+devis-architecte/
+├── backend/
+│   ├── src/
+│   │   ├── app.js, server.js, config.js
+│   │   ├── db/            schema.sql, index.js, materiauxDefaut.js, seed.js
+│   │   ├── middleware/    auth.js (JWT), rateLimit.js
+│   │   ├── routes/        auth, cabinet, clients, projets, plans
+│   │   └── services/      fichiers.js (stockage sécurisé), analysePlan.js (Claude)
+│   ├── test/
+│   ├── uploads/           logos/, plans/  (ignorés par git)
+│   └── .env.example
+└── frontend/
+    └── src/
+        ├── api.js, auth.jsx, hooks.js, constants.js
+        ├── components/    Layout, PlansProjet, AnalysePlan, ui
+        └── pages/         Auth, Cabinet, Clients, Projets, ProjetDetail
+```

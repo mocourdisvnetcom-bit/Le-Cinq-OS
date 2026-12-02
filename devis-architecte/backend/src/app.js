@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { config } from './config.js';
+import { HttpError } from './httpError.js';
 import authRoutes from './routes/auth.js';
 import cabinetRoutes from './routes/cabinet.js';
 import clientsRoutes from './routes/clients.js';
@@ -26,9 +27,10 @@ export function createApp() {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Route introuvable' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
-    const status = err.status || 500;
-    if (status >= 500) console.error(err);
-    res.status(status).json({ error: status >= 500 ? 'Erreur serveur' : err.message });
+    // Erreurs prévues (HttpError, erreurs 4xx d'Express) : message montré à l'utilisateur.
+    const prevue = err instanceof HttpError || (err.status >= 400 && err.status < 500);
+    if (!prevue) console.error(err);
+    res.status(prevue ? err.status : 500).json({ error: prevue ? err.message : 'Erreur serveur' });
   });
   return app;
 }
