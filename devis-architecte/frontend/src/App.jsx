@@ -3,6 +3,9 @@ import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import { Login, Register } from './pages/Auth.jsx';
 import Cabinet from './pages/Cabinet.jsx';
+import Clients from './pages/Clients.jsx';
+import Projets from './pages/Projets.jsx';
+import ProjetDetail from './pages/ProjetDetail.jsx';
 
 function Protege({ children }) {
   const { user, chargement } = useAuth();
@@ -23,8 +26,9 @@ export default function App() {
       <Route path="/inscription" element={<Public><Register /></Public>} />
       <Route element={<Protege><Layout /></Protege>}>
         <Route path="/cabinet" element={<Cabinet />} />
-        <Route path="/projets" element={<p className="muted">Projets — étape 4</p>} />
-        <Route path="/clients" element={<p className="muted">Clients — étape 4</p>} />
+        <Route path="/projets" element={<Projets />} />
+        <Route path="/projets/:id" element={<ProjetDetail />} />
+        <Route path="/clients" element={<Clients />} />
       </Route>
       <Route path="*" element={<Navigate to="/projets" replace />} />
     </Routes>
