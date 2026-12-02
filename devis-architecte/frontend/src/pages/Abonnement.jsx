@@ -62,6 +62,7 @@ export default function Abonnement() {
               <p className="muted">{f.description}</p>
               <ul>
                 <li>{f.analyses == null ? 'Analyses IA illimitées' : `${f.analyses} analyses IA par mois`}</li>
+                <li>{f.places == null ? 'Utilisateurs illimités' : f.places === 1 ? '1 utilisateur' : `Jusqu’à ${f.places} utilisateurs`}</li>
                 <li>Devis illimités et export PDF</li>
                 <li>Prix des matériaux personnalisables</li>
               </ul>

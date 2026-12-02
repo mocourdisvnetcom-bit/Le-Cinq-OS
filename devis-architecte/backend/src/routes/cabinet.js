@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getDb } from '../db/index.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin } from '../middleware/admin.js';
 import { badRequest, notFound } from '../httpError.js';
 import { situation } from '../services/abonnements.js';
 import { envoyerStocke, supprimerStocke, uploadUnique } from '../services/fichiers.js';
@@ -21,7 +22,7 @@ const lire = (id) => {
 
 router.get('/', (req, res) => res.json(lire(req.cabinetId)));
 
-router.put('/', (req, res) => {
+router.put('/', requireAdmin, (req, res) => {
   const data = {};
   for (const c of CHAMPS) if (req.body?.[c] !== undefined) data[c] = req.body[c] === null ? null : String(req.body[c]).trim();
   if ('nom' in data && !data.nom) throw badRequest('Le nom du cabinet est obligatoire');
@@ -34,7 +35,7 @@ router.put('/', (req, res) => {
   res.json(lire(req.cabinetId));
 });
 
-router.post('/logo', uploadUnique({ sousDossier: 'logos', champ: 'logo', types: LOGO_TYPES, maxBytes: 2 * 1024 * 1024 }), (req, res) => {
+router.post('/logo', requireAdmin, uploadUnique({ sousDossier: 'logos', champ: 'logo', types: LOGO_TYPES, maxBytes: 2 * 1024 * 1024 }), (req, res) => {
   const db = getDb();
   const ancien = db.prepare('SELECT logo FROM cabinets WHERE id = ?').get(req.cabinetId).logo;
   db.prepare("UPDATE cabinets SET logo = ?, updated_at = datetime('now') WHERE id = ?").run(req.file.filename, req.cabinetId);
@@ -50,7 +51,7 @@ router.get('/logo', (req, res) => {
   envoyerStocke(res, 'logos', logo, mime);
 });
 
-router.delete('/logo', (req, res) => {
+router.delete('/logo', requireAdmin, (req, res) => {
   const db = getDb();
   const { logo } = db.prepare('SELECT logo FROM cabinets WHERE id = ?').get(req.cabinetId);
   db.prepare("UPDATE cabinets SET logo = NULL, updated_at = datetime('now') WHERE id = ?").run(req.cabinetId);

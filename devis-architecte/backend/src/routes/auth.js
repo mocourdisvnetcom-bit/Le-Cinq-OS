@@ -48,6 +48,16 @@ router.post('/login', limiter, (req, res) => {
   res.json({ token: signToken(user), user });
 });
 
+router.put('/mot-de-passe', requireAuth, limiter, (req, res) => {
+  const { actuel, nouveau } = req.body || {};
+  const db = getDb();
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
+  if (!actuel || !bcrypt.compareSync(String(actuel), row.password_hash)) throw new HttpError(400, 'Mot de passe actuel incorrect');
+  if (!nouveau || String(nouveau).length < 8) throw badRequest('Le nouveau mot de passe doit contenir au moins 8 caractères');
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(String(nouveau), 10), req.user.id);
+  res.json({ ok: true });
+});
+
 router.get('/me', requireAuth, (req, res) => res.json({ user: profil(getDb(), req.user.id) }));
 
 export default router;

@@ -10,6 +10,7 @@ const FORMULES = { essai: 'Essai gratuit', solo: 'Solo', cabinet: 'Cabinet', ent
 
 export default function Cabinet() {
   const { user, setUser } = useAuth();
+  const admin = user.role === 'admin';
   const [cab, setCab] = useState(null);
   const [f, setF] = useState({});
   const [msg, setMsg] = useState({ ok: '', err: '' });
@@ -49,6 +50,8 @@ export default function Cabinet() {
       <div className="grille-2">
         <form className="carte pile" onSubmit={enregistrer}>
           <h2>Informations</h2>
+          {!admin && <p className="muted">Seuls les administrateurs peuvent modifier le profil du cabinet.</p>}
+          <fieldset disabled={!admin} className="pile" style={{ border: 0, padding: 0, margin: 0 }}>
           <Champ label="Nom du cabinet"><input required value={f.nom || ''} onChange={set('nom')} /></Champ>
           <Champ label="Adresse"><input value={f.adresse || ''} onChange={set('adresse')} /></Champ>
           <div className="ligne-2">
@@ -64,9 +67,10 @@ export default function Cabinet() {
             <Champ label="Email de contact"><input type="email" value={f.email || ''} onChange={set('email')} /></Champ>
             <Champ label="ICE"><input value={f.ice || ''} onChange={set('ice')} /></Champ>
           </div>
+          </fieldset>
           <Alerte>{msg.err}</Alerte>
           <Alerte type="ok">{msg.ok}</Alerte>
-          <button className="btn primary">Enregistrer</button>
+          {admin && <button className="btn primary">Enregistrer</button>}
         </form>
 
         <div className="pile">
@@ -76,12 +80,13 @@ export default function Cabinet() {
               {logo.url ? <img src={logo.url} alt="Logo du cabinet" /> : <span className="muted">Aucun logo</span>}
             </div>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={envoyerLogo} />
-            <div className="actions">
+            {admin && <div className="actions">
               <button type="button" className="btn" onClick={() => fileRef.current.click()}>{cab.has_logo ? 'Changer le logo' : 'Importer un logo'}</button>
               {cab.has_logo && <button type="button" className="btn ghost danger" onClick={supprimerLogo}>Supprimer</button>}
-            </div>
+            </div>}
             <small className="muted">PNG, JPG ou WebP — 2 Mo maximum. Il apparaîtra sur vos devis.</small>
           </div>
+          <MotDePasse />
           {cab.abonnement && (
             <div className="carte pile">
               <h2>Abonnement</h2>
@@ -94,5 +99,25 @@ export default function Cabinet() {
         </div>
       </div>
     </div>
+  );
+}
+
+function MotDePasse() {
+  const [f, setF] = useState({ actuel: '', nouveau: '' });
+  const [msg, setMsg] = useState({ ok: '', err: '' });
+  const submit = async (e) => {
+    e.preventDefault();
+    try { await api.put('/auth/mot-de-passe', f); setF({ actuel: '', nouveau: '' }); setMsg({ ok: 'Mot de passe modifié', err: '' }); }
+    catch (ex) { setMsg({ ok: '', err: ex.message }); }
+  };
+  return (
+    <form className="carte pile" onSubmit={submit}>
+      <h2>Mon mot de passe</h2>
+      <Champ label="Mot de passe actuel"><input type="password" required autoComplete="current-password" value={f.actuel} onChange={(e) => setF({ ...f, actuel: e.target.value })} /></Champ>
+      <Champ label="Nouveau mot de passe" aide="8 caractères minimum"><input type="password" required minLength={8} autoComplete="new-password" value={f.nouveau} onChange={(e) => setF({ ...f, nouveau: e.target.value })} /></Champ>
+      <Alerte>{msg.err}</Alerte>
+      <Alerte type="ok">{msg.ok}</Alerte>
+      <button className="btn">Changer le mot de passe</button>
+    </form>
   );
 }

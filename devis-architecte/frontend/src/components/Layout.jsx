@@ -14,6 +14,7 @@ export default function Layout() {
           <NavLink to="/clients">Clients</NavLink>
           <NavLink to="/materiaux">Matériaux</NavLink>
           <NavLink to="/cabinet">Mon cabinet</NavLink>
+          <NavLink to="/equipe">Équipe</NavLink>
           <NavLink to="/abonnement">Abonnement</NavLink>
         </nav>
         <div className="who">

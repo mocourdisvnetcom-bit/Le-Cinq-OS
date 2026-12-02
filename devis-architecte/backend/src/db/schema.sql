@@ -141,3 +141,18 @@ CREATE TABLE IF NOT EXISTS analyses_log (
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_analyses_log ON analyses_log(cabinet_id, created_at);
+
+-- Invitations de collaborateurs (lien à usage unique, valable 7 jours)
+CREATE TABLE IF NOT EXISTS invitations (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  cabinet_id   INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+  email        TEXT NOT NULL COLLATE NOCASE,
+  nom          TEXT,
+  role         TEXT NOT NULL DEFAULT 'membre' CHECK (role IN ('admin', 'membre')),
+  token_hash   TEXT NOT NULL UNIQUE,
+  expires_at   TEXT NOT NULL,
+  accepted_at  TEXT,
+  created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_invitations_cabinet ON invitations(cabinet_id);

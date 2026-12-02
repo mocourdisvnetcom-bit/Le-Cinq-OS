@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
     ouvrirSession({ ...r, user: { ...r.user, nouveau: true } }); // nouveau compte → page profil
   }, [ouvrirSession]);
 
-  const value = useMemo(() => ({ user, setUser, chargement, login, register, logout }), [user, chargement, login, register, logout]);
+  const value = useMemo(() => ({ user, setUser, chargement, login, register, logout, ouvrirSession }), [user, chargement, login, register, logout, ouvrirSession]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

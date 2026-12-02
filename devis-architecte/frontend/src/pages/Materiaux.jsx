@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import { Alerte } from '../components/ui.jsx';
 import { formatDH } from '../constants.js';
 
 export default function Materiaux() {
+  const { user } = useAuth();
+  const admin = user.role === 'admin';
   const [villes, setVilles] = useState([]);
   const [ville, setVille] = useState('Casablanca');
   const [liste, setListe] = useState(null);
@@ -31,7 +34,7 @@ export default function Materiaux() {
           {villes.map((v) => <option key={v}>{v}</option>)}
         </select>
       </div>
-      <p className="muted" style={{ margin: 0 }}>Prix HT en DH utilisés pour les devis des projets situés à {ville}. Modifiez un prix pour l’adapter à vos fournisseurs.</p>
+      <p className="muted" style={{ margin: 0 }}>Prix HT en DH utilisés pour les devis des projets situés à {ville}. {admin ? 'Modifiez un prix pour l’adapter à vos fournisseurs.' : 'Seuls les administrateurs peuvent modifier les prix.'}</p>
       <Alerte>{msg.err}</Alerte>
       <Alerte type="ok">{msg.ok}</Alerte>
       <div className="table-wrap">
@@ -48,7 +51,7 @@ export default function Materiaux() {
                   <td>{m.unite}</td>
                   <td className="num muted">{formatDH(m.prix_defaut)}</td>
                   <td className="num">
-                    <input type="number" min="0" step="any" value={val} aria-label={`Prix ${m.nom}`} style={{ maxWidth: 120, textAlign: 'right' }}
+                    <input type="number" min="0" step="any" value={val} readOnly={!admin} aria-label={`Prix ${m.nom}`} style={{ maxWidth: 120, textAlign: 'right' }}
                       onChange={(e) => setEdits({ ...edits, [m.code]: e.target.value })}
                       onKeyDown={(e) => e.key === 'Enter' && edits[m.code] !== undefined && enregistrer(m.code, edits[m.code])} />
                   </td>

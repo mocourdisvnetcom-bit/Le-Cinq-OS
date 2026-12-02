@@ -52,6 +52,8 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 
 11. **Abonnements** — formules Essai (14 jours, 10 analyses), Solo (290 DH HT/mois, 30 analyses), Cabinet (690 DH, 100 analyses), Entreprise (1 490 DH, illimité). Seules les analyses réussies sont décomptées. Quota atteint ou abonnement expiré : l’analyse et la création de devis sont bloquées (consultation toujours possible), avec un bandeau d’alerte. Le paiement en ligne n’est pas branché : le changement de formule est immédiat, la facturation se fait à part. Prix des formules indicatifs (`backend/src/services/abonnements.js`).
 
+12. **Équipe** — l’administrateur invite des collaborateurs par un lien à usage unique (valable 7 jours, partageable par WhatsApp ou email ; seule son empreinte est stockée). Rôles : *membre* (clients, projets, plans, analyses, devis) et *administrateur* (en plus : profil du cabinet, prix des matériaux, abonnement, équipe). Places par formule : Essai 3, Solo 1, Cabinet 10, Entreprise illimité. Un membre retiré perd l’accès immédiatement ; le cabinet garde toujours au moins un administrateur. Changement de mot de passe dans « Mon cabinet ».
+
 > Les ratios de calcul et les prix sont des **estimations indicatives** : à valider par l’architecte avant envoi au client.
 
 ### Sécurité des fichiers
@@ -77,6 +79,11 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | POST | `/api/auth/register` | Inscription (`email`, `password`, `nom`, `cabinet_nom`) |
 | POST | `/api/auth/login` | Connexion → `{ token, user }` |
 | GET | `/api/auth/me` | Utilisateur courant |
+| PUT | `/api/auth/mot-de-passe` | Changement de mot de passe (`actuel`, `nouveau`) |
+| GET | `/api/equipe` | Membres, invitations en attente, places |
+| POST/DELETE | `/api/equipe/invitations[/:id]` | Inviter (`email`, `nom`, `role`) / annuler — admin |
+| PUT/DELETE | `/api/equipe/:id` | Changer le rôle / retirer un membre — admin |
+| GET/POST | `/api/invitations/:token[/accepter]` | Page d’invitation publique / activation du compte |
 | GET/PUT | `/api/cabinet` | Profil du cabinet |
 | POST/GET/DELETE | `/api/cabinet/logo` | Logo (multipart, champ `logo`) |
 | GET/POST | `/api/clients` | Liste (`?q=`) / création |
@@ -96,7 +103,7 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | GET/POST | `/api/abonnement` | Situation (formule, quota) / changement de formule (`formule`) |
 | PUT | `/api/materiaux/:code` | Prix personnalisé (`ville`, `prix` ; `prix: null` = défaut) |
 
-Toutes les routes sauf `auth/register` et `auth/login` exigent `Authorization: Bearer <token>`.
+Toutes les routes sauf `auth/register`, `auth/login` et `invitations/*` exigent `Authorization: Bearer <token>`.
 
 ## Tests
 

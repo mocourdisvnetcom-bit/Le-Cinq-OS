@@ -2,12 +2,12 @@ import { getDb } from '../db/index.js';
 import { HttpError } from '../httpError.js';
 
 // Formules proposées (prix HT indicatifs, à ajuster).
-// analyses : nombre d'analyses IA par période (null = illimité).
+// analyses : nombre d'analyses IA par période ; places : nombre d'utilisateurs (null = illimité).
 export const FORMULES = {
-  essai: { nom: 'Essai gratuit', prix_mensuel: 0, analyses: 10, duree_jours: 14, description: '14 jours pour tester, 10 analyses de plans' },
-  solo: { nom: 'Solo', prix_mensuel: 290, analyses: 30, duree_jours: 30, description: 'Architecte indépendant : 30 analyses par mois' },
-  cabinet: { nom: 'Cabinet', prix_mensuel: 690, analyses: 100, duree_jours: 30, description: 'Cabinet de 2 à 10 personnes : 100 analyses par mois' },
-  entreprise: { nom: 'Entreprise', prix_mensuel: 1490, analyses: null, duree_jours: 30, description: 'Grandes structures : analyses illimitées' },
+  essai: { nom: 'Essai gratuit', prix_mensuel: 0, analyses: 10, places: 3, duree_jours: 14, description: '14 jours pour tester, 10 analyses de plans' },
+  solo: { nom: 'Solo', prix_mensuel: 290, analyses: 30, places: 1, duree_jours: 30, description: 'Architecte indépendant : 30 analyses par mois' },
+  cabinet: { nom: 'Cabinet', prix_mensuel: 690, analyses: 100, places: 10, duree_jours: 30, description: 'Cabinet de 2 à 10 personnes : 100 analyses par mois' },
+  entreprise: { nom: 'Entreprise', prix_mensuel: 1490, analyses: null, places: null, duree_jours: 30, description: 'Grandes structures : analyses illimitées' },
 };
 
 export function abonnementActuel(cabinetId) {
@@ -60,4 +60,16 @@ export function changerFormule(cabinetId, formule) {
     ).run(cabinetId, formule, f.prix_mensuel, f.analyses, `+${f.duree_jours} days`);
   })();
   return situation(cabinetId);
+}
+
+/** Places utilisateurs : membres actifs + invitations en attente, comparés à la formule. */
+export function places(cabinetId) {
+  const db = getDb();
+  const ab = abonnementActuel(cabinetId);
+  const max = ab ? (FORMULES[ab.formule]?.places ?? null) : 1;
+  const { membres } = db.prepare('SELECT COUNT(*) AS membres FROM users WHERE cabinet_id = ?').get(cabinetId);
+  const { attente } = db.prepare(
+    "SELECT COUNT(*) AS attente FROM invitations WHERE cabinet_id = ? AND accepted_at IS NULL AND expires_at > datetime('now')",
+  ).get(cabinetId);
+  return { max, utilisees: membres + attente, membres, attente };
 }

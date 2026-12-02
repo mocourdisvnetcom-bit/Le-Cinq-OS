@@ -9,6 +9,8 @@ import ProjetDetail from './pages/ProjetDetail.jsx';
 import { DevisDetail, DevisListePage } from './pages/Devis.jsx';
 import Materiaux from './pages/Materiaux.jsx';
 import Abonnement from './pages/Abonnement.jsx';
+import Equipe from './pages/Equipe.jsx';
+import Invitation from './pages/Invitation.jsx';
 
 function Protege({ children }) {
   const { user, chargement } = useAuth();
@@ -27,6 +29,7 @@ export default function App() {
     <Routes>
       <Route path="/connexion" element={<Public><Login /></Public>} />
       <Route path="/inscription" element={<Public><Register /></Public>} />
+      <Route path="/invitation/:token" element={<Public><Invitation /></Public>} />
       <Route element={<Protege><Layout /></Protege>}>
         <Route path="/cabinet" element={<Cabinet />} />
         <Route path="/projets" element={<Projets />} />
@@ -36,6 +39,7 @@ export default function App() {
         <Route path="/devis/:id" element={<DevisDetail />} />
         <Route path="/materiaux" element={<Materiaux />} />
         <Route path="/abonnement" element={<Abonnement />} />
+        <Route path="/equipe" element={<Equipe />} />
       </Route>
       <Route path="*" element={<Navigate to="/projets" replace />} />
     </Routes>
