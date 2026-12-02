@@ -45,6 +45,13 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 5. **Import de plans** — PDF, JPG, PNG par glisser-déposer ou sélection, aperçu intégré (image ou PDF).
 6. **Analyse par IA** — Claude lit le plan et renvoie un JSON (surfaces des pièces, longueurs de murs extérieurs/intérieurs, nombre de portes et de fenêtres, échelle, hauteur sous plafond, remarques, niveau de confiance). Le résultat s’affiche dans des tableaux modifiables ; les corrections sont enregistrées.
 
+7. **Calcul des quantités** — à partir du métré (corrigé ou non), calcul par lot : béton armé, acier, hourdis, poutrelles, agglos, briques, mortier, enduits, étanchéité, carrelage, faïence, plinthes, faux plafond, peinture, menuiseries, points électriques, plomberie. Paramètre « niveaux identiques » (la toiture n’est comptée qu’une fois). Chaque ligne indique son mode de calcul (`backend/src/services/metre.js`).
+8. **Devis** — création en un clic depuis le plan, avec les prix de la ville du projet. Numérotation `D-AAAA-0001` par cabinet. Lignes, quantités, prix, TVA (20 % par défaut), validité, statut (brouillon, envoyé, accepté, refusé) et notes modifiables.
+9. **Export PDF** — devis A4 avec logo, coordonnées du cabinet et du client, sous-totaux par lot, totaux HT/TVA/TTC, zone de signature.
+10. **Matériaux** — bibliothèque de prix par ville ; chaque cabinet peut remplacer un prix par le sien (et revenir au prix par défaut).
+
+> Les ratios de calcul et les prix sont des **estimations indicatives** : à valider par l’architecte avant envoi au client.
+
 ### Sécurité des fichiers
 
 - Type vérifié deux fois : type MIME déclaré **et** signature binaire du contenu (un faux PDF est rejeté et effacé).
@@ -79,13 +86,19 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | GET | `/api/plans/:id/fichier` | Fichier du plan (aperçu) |
 | POST | `/api/plans/:id/analyse` | Lance l’analyse IA |
 | PUT | `/api/plans/:id/analyse` | Enregistre les corrections |
+| GET | `/api/plans/:id/quantites?niveaux=` | Quantités chiffrées |
+| GET/POST | `/api/devis` | Liste (`?projet_id=`) / création (`plan_id`, `niveaux`) |
+| GET/PUT/DELETE | `/api/devis/:id` | Détail / modification (lignes, TVA, statut…) / suppression |
+| GET | `/api/devis/:id/pdf` | Devis en PDF |
+| GET | `/api/materiaux?ville=` | Prix applicables pour une ville |
+| PUT | `/api/materiaux/:code` | Prix personnalisé (`ville`, `prix` ; `prix: null` = défaut) |
 
 Toutes les routes sauf `auth/register` et `auth/login` exigent `Authorization: Bearer <token>`.
 
 ## Tests
 
 ```bash
-npm test   # tests du backend (node:test) : base, auth, clients/projets, plans, analyse IA (client Claude simulé)
+npm test   # tests du backend (node:test) : base, auth, clients/projets, plans, analyse IA (client Claude simulé), quantités, devis et PDF
 ```
 
 ## Structure
@@ -97,14 +110,14 @@ devis-architecte/
 │   │   ├── app.js, server.js, config.js
 │   │   ├── db/            schema.sql, index.js, materiauxDefaut.js, seed.js
 │   │   ├── middleware/    auth.js (JWT), rateLimit.js
-│   │   ├── routes/        auth, cabinet, clients, projets, plans
-│   │   └── services/      fichiers.js (stockage sécurisé), analysePlan.js (Claude)
+│   │   ├── routes/        auth, cabinet, clients, projets, plans, devis, materiaux
+│   │   └── services/      fichiers.js, analysePlan.js (Claude), metre.js, prix.js, pdfDevis.js
 │   ├── test/
 │   ├── uploads/           logos/, plans/  (ignorés par git)
 │   └── .env.example
 └── frontend/
     └── src/
         ├── api.js, auth.jsx, hooks.js, constants.js
-        ├── components/    Layout, PlansProjet, AnalysePlan, ui
-        └── pages/         Auth, Cabinet, Clients, Projets, ProjetDetail
+        ├── components/    Layout, PlansProjet, AnalysePlan, QuantitesDevis, ui
+        └── pages/         Auth, Cabinet, Clients, Projets, ProjetDetail, Devis, Materiaux
 ```

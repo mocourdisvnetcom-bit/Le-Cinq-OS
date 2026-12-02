@@ -26,3 +26,13 @@ test('les contraintes sont appliquées (type de construction, clés étrangères
   assert.throws(() => db.prepare("INSERT INTO projets (cabinet_id, client_id, nom, ville, type_construction) VALUES (?,?,?,?,?)").run(cab, cli, 'P', 'Rabat', 'chateau'));
   assert.throws(() => db.prepare("INSERT INTO projets (cabinet_id, client_id, nom, ville, type_construction) VALUES (?,?,?,?,?)").run(cab, 999, 'P', 'Rabat', 'villa'));
 });
+
+test('le seed met à jour les libellés par défaut sans toucher aux prix des cabinets', () => {
+  const db = openDb(':memory:');
+  db.prepare("UPDATE materiaux SET nom = 'ancien nom' WHERE code = 'ME-FEN' AND cabinet_id IS NULL").run();
+  const cab = db.prepare("INSERT INTO cabinets (nom) VALUES ('C')").run().lastInsertRowid;
+  db.prepare("INSERT INTO materiaux (cabinet_id, code, categorie, nom, unite, prix, ville) VALUES (?, 'GO-CIM', 'x', 'perso', 'sac', 99, 'Rabat')").run(cab);
+  seedMateriaux(db);
+  assert.match(db.prepare("SELECT nom FROM materiaux WHERE code='ME-FEN' AND ville='Rabat' AND cabinet_id IS NULL").get().nom, /environ/);
+  assert.equal(db.prepare('SELECT prix FROM materiaux WHERE cabinet_id = ?').get(cab).prix, 99);
+});

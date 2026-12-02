@@ -45,7 +45,7 @@ export const MATERIAUX_BASE = [
   // Menuiseries
   { code: 'ME-PIN', categorie: 'Menuiserie', nom: 'Porte intérieure bois (fourniture et pose)', unite: 'u', prix: 2200 },
   { code: 'ME-PEN', categorie: 'Menuiserie', nom: 'Porte d’entrée blindée', unite: 'u', prix: 7500 },
-  { code: 'ME-FEN', categorie: 'Menuiserie', nom: 'Fenêtre aluminium double vitrage (≈1,2 m²)', unite: 'u', prix: 2800 },
+  { code: 'ME-FEN', categorie: 'Menuiserie', nom: 'Fenêtre aluminium double vitrage (1,2 m² environ)', unite: 'u', prix: 2800 },
   { code: 'ME-FER', categorie: 'Menuiserie', nom: 'Ferronnerie (garde-corps, grilles)', unite: 'kg', prix: 45 },
   // Lots techniques
   { code: 'EL-PTS', categorie: 'Électricité', nom: 'Point électrique (fourniture et pose)', unite: 'u', prix: 280 },

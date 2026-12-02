@@ -6,6 +6,8 @@ import { TYPES_CONSTRUCTION } from '../constants.js';
 import { ProjetForm } from './Projets.jsx';
 import PlansProjet from '../components/PlansProjet.jsx';
 import AnalysePlan from '../components/AnalysePlan.jsx';
+import QuantitesDevis from '../components/QuantitesDevis.jsx';
+import { ListeDevis } from './Devis.jsx';
 
 const STATUTS = { en_cours: 'En cours', termine: 'Terminé', archive: 'Archivé' };
 
@@ -53,8 +55,17 @@ export default function ProjetDetail() {
         </dl>
       </div>
       <PlansProjet projetId={projet.id}>
-        {(plan, majPlan) => <AnalysePlan key={plan.id} plan={plan} onPlanChange={majPlan} />}
+        {(plan, majPlan) => (
+          <>
+            <AnalysePlan key={plan.id} plan={plan} onPlanChange={majPlan} />
+            {plan.analyse && <QuantitesDevis key={`q-${plan.id}`} plan={plan} />}
+          </>
+        )}
       </PlansProjet>
+      <div className="pile">
+        <h2>Devis du projet</h2>
+        <ListeDevis projetId={projet.id} />
+      </div>
       {edition && (
         <Modale titre="Modifier le projet" onClose={() => setEdition(false)}>
           <ProjetForm initial={projet} onCancel={() => setEdition(false)} onSaved={(p) => { setProjet(p); setEdition(false); }} />

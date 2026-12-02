@@ -9,7 +9,9 @@ export default function Layout() {
         <div className="brand">Devis<span>Archi</span></div>
         <nav>
           <NavLink to="/projets">Projets</NavLink>
+          <NavLink to="/devis">Devis</NavLink>
           <NavLink to="/clients">Clients</NavLink>
+          <NavLink to="/materiaux">Matériaux</NavLink>
           <NavLink to="/cabinet">Mon cabinet</NavLink>
         </nav>
         <div className="who">

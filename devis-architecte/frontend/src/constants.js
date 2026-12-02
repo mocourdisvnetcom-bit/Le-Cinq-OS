@@ -7,4 +7,4 @@ export const TYPES_CONSTRUCTION = {
 };
 
 export const formatDH = (n) =>
-  `${Number(n || 0).toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`;
+  `${Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`;

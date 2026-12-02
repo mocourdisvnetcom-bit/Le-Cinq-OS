@@ -10,8 +10,12 @@ let db;
 
 export function seedMateriaux(database) {
   const insert = database.prepare(
-    `INSERT OR IGNORE INTO materiaux (cabinet_id, code, categorie, nom, unite, prix, ville)
-     VALUES (NULL, @code, @categorie, @nom, @unite, @prix, @ville)`,
+    `INSERT INTO materiaux (cabinet_id, code, categorie, nom, unite, prix, ville)
+     VALUES (NULL, @code, @categorie, @nom, @unite, @prix, @ville)
+     ON CONFLICT (IFNULL(cabinet_id, 0), code, ville) DO UPDATE SET
+       categorie = excluded.categorie, nom = excluded.nom, unite = excluded.unite, prix = excluded.prix, updated_at = datetime('now')
+     WHERE materiaux.nom IS NOT excluded.nom OR materiaux.prix IS NOT excluded.prix
+        OR materiaux.unite IS NOT excluded.unite OR materiaux.categorie IS NOT excluded.categorie`,
   );
   const tx = database.transaction((rows) => {
     let n = 0;
