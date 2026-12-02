@@ -9,18 +9,26 @@ Application web pour les cabinets d’architecture au Maroc : **devis et métré
 
 ## Démarrage rapide
 
-Prérequis : Node.js 20 ou plus récent.
+Prérequis : **Node.js 20 ou plus récent** (https://nodejs.org).
 
 ```bash
 cd devis-architecte
-npm install            # installe concurrently (lanceur)
-npm run install:all    # installe backend + frontend
-cp backend/.env.example backend/.env   # puis éditez JWT_SECRET et ANTHROPIC_API_KEY
-npm run dev            # API sur :4000, interface sur http://localhost:5173
+npm start
 ```
 
+`npm start` (ou `node demarrer.mjs`) fait tout : installe les dépendances la première fois, crée `backend/.env` avec un secret aléatoire, prépare un **compte de démonstration** rempli, puis lance l’API (port 4000) et l’interface sur **http://localhost:5173**.
+
+| Compte de démonstration | |
+|---|---|
+| Email | `demo@devisarchi.ma` |
+| Mot de passe | `demo1234` |
+
+Il contient 3 clients et projets (villa, immeuble, boutique) avec leurs plans analysés, des devis, des factures, des paiements, une facture en retard et un devis à relancer. `npm run demo -- --reset` le remet à zéro.
+
+L’analyse de **vos propres plans** par l’IA nécessite une clé API Claude : renseignez `ANTHROPIC_API_KEY` dans `backend/.env`, puis relancez. Tout le reste fonctionne sans clé.
+
+Lancement manuel : `npm install && npm run install:all`, copier `backend/.env.example` en `backend/.env` (éditer `JWT_SECRET`), puis `npm run dev`.
 La base SQLite est créée automatiquement au premier lancement, avec la bibliothèque de matériaux par défaut.
-`npm --prefix backend run seed` permet de la (ré)alimenter sans créer de doublons.
 
 ## Configuration (`backend/.env`)
 

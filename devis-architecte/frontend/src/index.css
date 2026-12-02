@@ -187,3 +187,5 @@ a.stat:hover { border-color: var(--accent); }
   .topbar nav a { white-space: nowrap; }
   .who { margin-left: auto; }
 }
+.topbar nav a { white-space: nowrap; }
+.who span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
