@@ -11,6 +11,7 @@ import Materiaux from './pages/Materiaux.jsx';
 import Abonnement from './pages/Abonnement.jsx';
 import Equipe from './pages/Equipe.jsx';
 import Invitation from './pages/Invitation.jsx';
+import { FactureDetail, FacturesPage } from './pages/Factures.jsx';
 
 function Protege({ children }) {
   const { user, chargement } = useAuth();
@@ -40,6 +41,8 @@ export default function App() {
         <Route path="/materiaux" element={<Materiaux />} />
         <Route path="/abonnement" element={<Abonnement />} />
         <Route path="/equipe" element={<Equipe />} />
+        <Route path="/factures" element={<FacturesPage />} />
+        <Route path="/factures/:id" element={<FactureDetail />} />
       </Route>
       <Route path="*" element={<Navigate to="/projets" replace />} />
     </Routes>

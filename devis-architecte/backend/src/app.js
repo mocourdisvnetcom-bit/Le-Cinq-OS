@@ -11,6 +11,7 @@ import devisRoutes, { quantites } from './routes/devis.js';
 import materiauxRoutes from './routes/materiaux.js';
 import abonnementRoutes from './routes/abonnement.js';
 import { equipe, invitations } from './routes/equipe.js';
+import facturesRoutes from './routes/factures.js';
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp() {
   app.use('/api/materiaux', materiauxRoutes);
   app.use('/api/abonnement', abonnementRoutes);
   app.use('/api/equipe', equipe);
+  app.use('/api/factures', facturesRoutes);
   app.use('/api/invitations', invitations);
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Route introuvable' }));

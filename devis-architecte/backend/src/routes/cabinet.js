@@ -9,7 +9,7 @@ import { envoyerStocke, supprimerStocke, uploadUnique } from '../services/fichie
 const router = Router();
 router.use(requireAuth);
 
-const CHAMPS = ['nom', 'adresse', 'telephone', 'ville', 'ice', 'email'];
+const CHAMPS = ['nom', 'adresse', 'telephone', 'ville', 'ice', 'email', 'identifiant_fiscal', 'rc', 'patente', 'rib'];
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 const lire = (id) => {

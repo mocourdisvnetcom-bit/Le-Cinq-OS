@@ -156,3 +156,51 @@ CREATE TABLE IF NOT EXISTS invitations (
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_invitations_cabinet ON invitations(cabinet_id);
+
+-- Factures (issues d'un devis accepté). Une facture émise n'est plus modifiable : on l'annule.
+CREATE TABLE IF NOT EXISTS factures (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  cabinet_id      INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+  devis_id        INTEGER NOT NULL REFERENCES devis(id) ON DELETE RESTRICT,
+  numero          TEXT NOT NULL,
+  type            TEXT NOT NULL CHECK (type IN ('totale', 'acompte')),
+  pourcentage     REAL NOT NULL DEFAULT 100,
+  date_facture    TEXT NOT NULL DEFAULT (date('now')),
+  date_echeance   TEXT NOT NULL,
+  statut          TEXT NOT NULL DEFAULT 'emise' CHECK (statut IN ('emise', 'payee', 'annulee')),
+  client_nom      TEXT NOT NULL,      -- copie figée au moment de l'émission
+  client_adresse  TEXT,
+  client_ice      TEXT,
+  taux_tva        REAL NOT NULL,
+  total_ht        REAL NOT NULL,
+  total_tva       REAL NOT NULL,
+  total_ttc       REAL NOT NULL,
+  notes           TEXT,
+  annulee_le      TEXT,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (cabinet_id, numero)
+);
+CREATE INDEX IF NOT EXISTS idx_factures_devis ON factures(devis_id);
+
+CREATE TABLE IF NOT EXISTS lignes_factures (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  facture_id     INTEGER NOT NULL REFERENCES factures(id) ON DELETE CASCADE,
+  lot            TEXT,
+  designation    TEXT NOT NULL,
+  unite          TEXT NOT NULL,
+  quantite       REAL NOT NULL,
+  prix_unitaire  REAL NOT NULL,
+  total          REAL NOT NULL,
+  ordre          INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS paiements (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  facture_id     INTEGER NOT NULL REFERENCES factures(id) ON DELETE CASCADE,
+  date_paiement  TEXT NOT NULL,
+  montant        REAL NOT NULL CHECK (montant > 0),
+  mode           TEXT NOT NULL CHECK (mode IN ('virement', 'cheque', 'especes', 'effet', 'carte')),
+  reference      TEXT,
+  created_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_paiements_facture ON paiements(facture_id);

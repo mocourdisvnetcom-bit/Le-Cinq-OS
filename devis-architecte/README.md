@@ -53,6 +53,7 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 11. **Abonnements** — formules Essai (14 jours, 10 analyses), Solo (290 DH HT/mois, 30 analyses), Cabinet (690 DH, 100 analyses), Entreprise (1 490 DH, illimité). Seules les analyses réussies sont décomptées. Quota atteint ou abonnement expiré : l’analyse et la création de devis sont bloquées (consultation toujours possible), avec un bandeau d’alerte. Le paiement en ligne n’est pas branché : le changement de formule est immédiat, la facturation se fait à part. Prix des formules indicatifs (`backend/src/services/abonnements.js`).
 
 12. **Équipe** — l’administrateur invite des collaborateurs par un lien à usage unique (valable 7 jours, partageable par WhatsApp ou email ; seule son empreinte est stockée). Rôles : *membre* (clients, projets, plans, analyses, devis) et *administrateur* (en plus : profil du cabinet, prix des matériaux, abonnement, équipe). Places par formule : Essai 3, Solo 1, Cabinet 10, Entreprise illimité. Un membre retiré perd l’accès immédiatement ; le cabinet garde toujours au moins un administrateur. Changement de mot de passe dans « Mon cabinet ».
+13. **Suivi des devis jusqu’à la facture** — un devis envoyé depuis plus de 7 jours est signalé « à relancer » (filtre dans la liste) ; le bouton *Relancer le client* enregistre la relance et prépare un message WhatsApp / email. Un devis accepté devient une facture **totale** ou des factures d’**acompte** en pourcentage (puis le solde) ; dès la première facture, ses lignes et sa TVA sont verrouillées et il ne peut plus être supprimé. Factures numérotées F-AAAA-NNNN, client figé à l’émission, paiements enregistrés (virement, chèque, espèces, effet, carte), statut *à payer / payée / en retard / annulée* et tableau de bord *facturé / encaissé / reste à encaisser*. PDF de facture avec les mentions marocaines (ICE, IF, RC, patente, RIB) et le montant en toutes lettres.
 
 > Les ratios de calcul et les prix sont des **estimations indicatives** : à valider par l’architecte avant envoi au client.
 
@@ -84,6 +85,12 @@ La base SQLite est créée automatiquement au premier lancement, avec la bibliot
 | POST/DELETE | `/api/equipe/invitations[/:id]` | Inviter (`email`, `nom`, `role`) / annuler — admin |
 | PUT/DELETE | `/api/equipe/:id` | Changer le rôle / retirer un membre — admin |
 | GET/POST | `/api/invitations/:token[/accepter]` | Page d’invitation publique / activation du compte |
+| POST | `/api/devis/:id/relance` | Enregistre une relance et renvoie le message à envoyer |
+| POST | `/api/devis/:id/factures` | Facturer un devis accepté (`type` totale/acompte, `pourcentage`, `echeance_jours`) |
+| GET | `/api/factures` | Liste (`statut` emise/payee/annulee/retard, `q`, `devis_id`) + résumé |
+| GET | `/api/factures/:id[/pdf]` | Détail (lignes, paiements, reste) / PDF |
+| POST/DELETE | `/api/factures/:id/paiements[/:pid]` | Enregistrer / supprimer un paiement |
+| POST | `/api/factures/:id/annuler` | Annuler une facture (elle reste numérotée) |
 | GET/PUT | `/api/cabinet` | Profil du cabinet |
 | POST/GET/DELETE | `/api/cabinet/logo` | Logo (multipart, champ `logo`) |
 | GET/POST | `/api/clients` | Liste (`?q=`) / création |

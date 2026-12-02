@@ -28,7 +28,7 @@ export default function Cabinet() {
   const enregistrer = async (e) => {
     e.preventDefault();
     try {
-      const c = await api.put('/cabinet', { nom: f.nom, adresse: f.adresse, telephone: f.telephone, ville: f.ville, ice: f.ice, email: f.email });
+      const c = await api.put('/cabinet', { nom: f.nom, adresse: f.adresse, telephone: f.telephone, ville: f.ville, ice: f.ice, email: f.email, identifiant_fiscal: f.identifiant_fiscal, rc: f.rc, patente: f.patente, rib: f.rib });
       setCab(c); setF(c); setUser({ ...user, cabinet_nom: c.nom });
       setMsg({ ok: 'Profil enregistré', err: '' });
     } catch (ex) { setMsg({ ok: '', err: ex.message }); }
@@ -67,6 +67,13 @@ export default function Cabinet() {
             <Champ label="Email de contact"><input type="email" value={f.email || ''} onChange={set('email')} /></Champ>
             <Champ label="ICE"><input value={f.ice || ''} onChange={set('ice')} /></Champ>
           </div>
+          <h2 style={{ marginTop: '.5rem' }}>Mentions légales (factures)</h2>
+          <div className="ligne-2" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <Champ label="Identifiant fiscal (IF)"><input value={f.identifiant_fiscal || ''} onChange={set('identifiant_fiscal')} /></Champ>
+            <Champ label="RC"><input value={f.rc || ''} onChange={set('rc')} /></Champ>
+            <Champ label="Patente"><input value={f.patente || ''} onChange={set('patente')} /></Champ>
+          </div>
+          <Champ label="RIB (24 chiffres)" aide="Imprimé sur les factures pour le règlement par virement"><input value={f.rib || ''} onChange={set('rib')} /></Champ>
           </fieldset>
           <Alerte>{msg.err}</Alerte>
           <Alerte type="ok">{msg.ok}</Alerte>

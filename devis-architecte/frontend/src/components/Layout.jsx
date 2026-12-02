@@ -11,6 +11,7 @@ export default function Layout() {
         <nav>
           <NavLink to="/projets">Projets</NavLink>
           <NavLink to="/devis">Devis</NavLink>
+          <NavLink to="/factures">Factures</NavLink>
           <NavLink to="/clients">Clients</NavLink>
           <NavLink to="/materiaux">Matériaux</NavLink>
           <NavLink to="/cabinet">Mon cabinet</NavLink>

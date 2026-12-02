@@ -8,6 +8,7 @@ import { materiauxPourVille, villeTarif } from '../services/prix.js';
 import { genererPdfDevis } from '../services/pdfDevis.js';
 import { trouverPlan } from './plans.js';
 import { verifierDroits } from '../services/abonnements.js';
+import { creerFacture, lireFacture, pourcentageFacture } from './factures.js';
 import { trouverProjet } from './projets.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -50,6 +51,8 @@ function lireDevis(id, cabinetId) {
   ).get(id, cabinetId);
   if (!d) throw notFound('Devis introuvable');
   d.lignes = db.prepare('SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY ordre, id').all(d.id);
+  d.factures = db.prepare('SELECT id, numero, type, pourcentage, total_ttc, statut, date_facture FROM factures WHERE devis_id = ? ORDER BY id').all(d.id);
+  d.pourcentage_facture = pourcentageFacture(d.id);
   return d;
 }
 
@@ -80,11 +83,14 @@ function enregistrerLignes(db, devisId, lignes, tauxTva) {
 router.get('/', (req, res) => {
   const projet = req.query.projet_id ? idParam(req.query.projet_id) : null;
   res.json(getDb().prepare(
-    `SELECT d.id, d.numero, d.date_devis, d.statut, d.total_ht, d.total_ttc, d.projet_id, p.nom AS projet_nom, c.nom AS client_nom
+    `SELECT d.id, d.numero, d.date_devis, d.statut, d.total_ht, d.total_ttc, d.projet_id, p.nom AS projet_nom, c.nom AS client_nom,
+            d.date_envoi, d.derniere_relance, d.nb_relances,
+            (d.statut = 'envoye' AND COALESCE(d.derniere_relance, d.date_envoi, d.date_devis) <= datetime('now', '-7 days')) AS a_relancer
        FROM devis d JOIN projets p ON p.id = d.projet_id JOIN clients c ON c.id = p.client_id
       WHERE d.cabinet_id = @cab AND (@projet IS NULL OR d.projet_id = @projet)
+        AND (@relance = 0 OR (d.statut = 'envoye' AND COALESCE(d.derniere_relance, d.date_envoi, d.date_devis) <= datetime('now', '-7 days')))
       ORDER BY d.id DESC`,
-  ).all({ cab: req.cabinetId, projet }));
+  ).all({ cab: req.cabinetId, projet, relance: req.query.a_relancer ? 1 : 0 }).map((d) => ({ ...d, a_relancer: Boolean(d.a_relancer) })));
 });
 
 // Création d'un devis à partir d'un plan analysé
@@ -117,9 +123,15 @@ router.put('/:id', (req, res) => {
   if (!Number.isFinite(tva) || tva < 0 || tva > 100) throw badRequest('Taux de TVA invalide');
   const validite = b.validite_jours !== undefined ? Math.round(Number(b.validite_jours)) : d.validite_jours;
   if (!(validite > 0)) throw badRequest('Validité invalide');
+  if (d.pourcentage_facture > 0) {
+    if (b.lignes !== undefined || tva !== d.taux_tva) throw new HttpError(409, 'Ce devis a déjà été facturé : ses lignes et sa TVA ne peuvent plus être modifiées');
+    if (b.statut !== undefined && b.statut !== 'accepte') throw new HttpError(409, 'Ce devis a déjà été facturé : il doit rester accepté');
+  }
+  const statut = b.statut ?? d.statut;
   db.transaction(() => {
     db.prepare('UPDATE devis SET statut = ?, taux_tva = ?, notes = ?, validite_jours = ? WHERE id = ?')
-      .run(b.statut ?? d.statut, tva, b.notes !== undefined ? String(b.notes || '').slice(0, 2000) : d.notes, validite, d.id);
+      .run(statut, tva, b.notes !== undefined ? String(b.notes || '').slice(0, 2000) : d.notes, validite, d.id);
+    if (statut === 'envoye' && !d.date_envoi) db.prepare("UPDATE devis SET date_envoi = datetime('now') WHERE id = ?").run(d.id);
     if (b.lignes !== undefined) {
       if (!Array.isArray(b.lignes)) throw badRequest('Lignes invalides');
       enregistrerLignes(db, d.id, b.lignes, tva);
@@ -133,8 +145,28 @@ router.put('/:id', (req, res) => {
 router.delete('/:id', (req, res) => {
   const d = lireDevis(idParam(req.params.id), req.cabinetId);
   if (d.statut === 'accepte') throw new HttpError(409, 'Un devis accepté ne peut pas être supprimé');
+  if (d.factures.length) throw new HttpError(409, 'Ce devis a des factures : il ne peut pas être supprimé');
   getDb().prepare('DELETE FROM devis WHERE id = ?').run(d.id);
   res.status(204).end();
+});
+
+// Relance d'un devis envoyé : enregistre la relance et renvoie un message prêt à envoyer
+router.post('/:id/relance', (req, res) => {
+  const d = lireDevis(idParam(req.params.id), req.cabinetId);
+  if (d.statut !== 'envoye') throw new HttpError(409, 'Seul un devis envoyé peut être relancé');
+  getDb().prepare("UPDATE devis SET derniere_relance = datetime('now'), nb_relances = nb_relances + 1 WHERE id = ?").run(d.id);
+  const cabinet = getDb().prepare('SELECT nom FROM cabinets WHERE id = ?').get(req.cabinetId);
+  const montant = d.total_ttc.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const message = `Bonjour ${d.client_nom},\n\nNous revenons vers vous au sujet de notre devis ${d.numero} du ${new Date(d.date_devis).toLocaleDateString('fr-FR')} `
+    + `pour le projet « ${d.projet_nom} » (${montant} DH TTC).\nAvez-vous pu en prendre connaissance ? Nous restons à votre disposition pour en discuter.\n\nCordialement,\n${cabinet.nom}`;
+  res.json({ devis: lireDevis(d.id, req.cabinetId), message, telephone: d.client_telephone, email: d.client_email });
+});
+
+// Facturation d'un devis accepté
+router.post('/:id/factures', (req, res) => {
+  const d = lireDevis(idParam(req.params.id), req.cabinetId);
+  const id = creerFacture(d, req.cabinetId, req.body || {});
+  res.status(201).json(lireFacture(id, req.cabinetId));
 });
 
 router.get('/:id/pdf', async (req, res) => {
