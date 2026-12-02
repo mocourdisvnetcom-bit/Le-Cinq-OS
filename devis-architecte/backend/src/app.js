@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import cabinetRoutes from './routes/cabinet.js';
 import clientsRoutes from './routes/clients.js';
 import projetsRoutes from './routes/projets.js';
+import { plans, plansDuProjet } from './routes/plans.js';
 
 export function createApp() {
   const app = express();
@@ -18,7 +19,9 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/cabinet', cabinetRoutes);
   app.use('/api/clients', clientsRoutes);
+  app.use('/api/projets/:projetId/plans', plansDuProjet);
   app.use('/api/projets', projetsRoutes);
+  app.use('/api/plans', plans);
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Route introuvable' }));
   // eslint-disable-next-line no-unused-vars

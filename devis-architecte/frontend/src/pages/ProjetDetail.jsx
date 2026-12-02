@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { Alerte, Modale } from '../components/ui.jsx';
 import { TYPES_CONSTRUCTION } from '../constants.js';
 import { ProjetForm } from './Projets.jsx';
+import PlansProjet from '../components/PlansProjet.jsx';
 
 const STATUTS = { en_cours: 'En cours', termine: 'Terminé', archive: 'Archivé' };
 
@@ -50,6 +51,7 @@ export default function ProjetDetail() {
           {projet.description && <><dt>Description</dt><dd>{projet.description}</dd></>}
         </dl>
       </div>
+      <PlansProjet projetId={projet.id} />
       {edition && (
         <Modale titre="Modifier le projet" onClose={() => setEdition(false)}>
           <ProjetForm initial={projet} onCancel={() => setEdition(false)} onSaved={(p) => { setProjet(p); setEdition(false); }} />
